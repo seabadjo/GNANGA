@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>GNANGA</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; font-family: 'Arial Black', 'Helvetica Neue', sans-serif; color: #fff;
+    background: radial-gradient(ellipse at 75% 45%, #3a0d12 0%, #120406 55%, #050203 100%); }
+  /* grandes bandes en biais, comme les habillages TV de combat */
+  body::before { content: ''; position: fixed; left: -10%; top: 58%; width: 70%; height: 10px; background: #e11d2e; transform: skewY(-8deg); opacity: .9; }
+  body::after { content: ''; position: fixed; left: -10%; top: 63%; width: 45%; height: 4px; background: #fff; transform: skewY(-8deg); opacity: .15; }
+  main { position: relative; height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(44px + env(safe-area-inset-right)) 0 calc(44px + env(safe-area-inset-left)); gap: 30px; }
+  h1 { margin: 0; font-size: 84px; font-weight: 900; letter-spacing: 6px; line-height: .85; font-style: italic; transform: skewX(-6deg); }
+  h1 span { color: #e11d2e; }
+  #fiche { margin-top: 18px; display: flex; gap: 14px; align-items: center; font-size: 15px; font-style: italic; }
+  #fiche .ico { width: 26px; height: 26px; color: #fff; vertical-align: middle; margin-right: 4px; }
+  nav { display: flex; flex-direction: column; gap: 12px; }
+  nav button { border: 0; color: #fff; font-family: inherit; display: flex; align-items: center; gap: 16px; width: 290px; padding: 10px 26px 10px 18px;
+    font-size: 21px; font-weight: 900; font-style: italic; letter-spacing: 1px; background: rgba(255,255,255,.08); transform: skewX(-12deg); }
+  nav button > * { transform: skewX(12deg); }
+  nav button .ico { width: 46px; height: 46px; color: #fff; flex-shrink: 0; }
+  nav button.vif { background: #e11d2e; }
+  nav button.vif .ico { color: #fff; }
+  nav button:active { transform: skewX(-12deg) scale(.97); }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>GNA<span>NGA</span></h1>
+    <div id="fiche"></div>
+  </div>
+  <nav>
+    <button class="vif" data-ic="ceinture" data-go="carriere.html"><span>CARRIÈRE</span></button>
+    <button data-ic="combat" data-go="index.html"><span>COMBAT</span></button>
+    <button data-ic="combattant" data-go="creer.html"><span>COMBATTANT</span></button>
+  </nav>
+</main>
+<script src="js/icones.js"></script>
+<script>
+  document.querySelectorAll('nav button').forEach(b => {
+    b.insertAdjacentHTML('afterbegin', window.Icones[b.dataset.ic]);
+    b.onclick = () => location.href = b.dataset.go;
+  });
+  // carrière en cours : palmarès et âge, en icônes
+  try {
+    const s = JSON.parse(localStorage.getItem('gnanga.carriere') || 'null');
+    if (s) document.getElementById('fiche').innerHTML =
+      `<span>${Icones.palmares}${s.victoires}-${s.defaites}</span><span>${Icones.age}${s.age}</span>` + (s.titre ? `<span>${Icones.ceinture}</span>` : '');
+  } catch (e) {}
+</script>
+</body>
+</html>

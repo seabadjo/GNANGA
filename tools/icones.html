@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{background:#0b0b0d;color:#f2f2f2;font-family:sans-serif;display:flex;flex-wrap:wrap;gap:10px;padding:10px;margin:0}
+div{width:84px;text-align:center;font-size:10px;color:#888}.ico{width:64px;height:64px;color:#f2f2f2;display:block;margin:0 auto 4px;background:#1a1a1e;border-radius:10px;padding:6px}
+</style></head><body><script src="../app/src/main/assets/www/js/icones.js"></script><script>
+for (const [k,v] of Object.entries(Icones)) if (typeof v==='string') document.body.insertAdjacentHTML('beforeend',`<div>${v}${k}</div>`);
+</script></body></html>

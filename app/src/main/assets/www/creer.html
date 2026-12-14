@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>GNANGA - Créer mon combattant</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b0b0c; color: #eee; overflow: hidden; touch-action: none; user-select: none; font-family: sans-serif; }
+  #app { display: flex; height: 100%; }
+  #vue { position: relative; flex: 1; min-width: 0; }
+  #scene { width: 100%; height: 100%; display: block; outline: none; }
+  #cadrages { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; }
+  #cadrages button, #outils-vue button { background: #1d1d20; color: #ddd; border: 0; border-radius: 16px; padding: 7px 12px; font-size: 13px; }
+  #cadrages button.on, #outils-vue button.on { background: #e11d2e; color: #fff; }
+  #outils-vue { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; }
+  #aide { position: absolute; right: 12px; bottom: 14px; font-size: 12px; color: #888; }
+
+  #panneau { width: 320px; background: #141416; display: flex; flex-direction: column; }
+  #onglets { display: flex; background: #0f0f11; }
+  #onglets button { flex: 1; background: none; border: 0; color: #888; padding: 12px 0; font-size: 13px; font-weight: 600; }
+  #onglets button.on { color: #fff; background: #141416; }
+  .page { display: none; flex: 1; overflow-y: auto; padding: 12px 14px; }
+  .page.on { display: block; }
+  .bloc { background: #1b1b1e; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .bloc h3 { margin: 0 0 8px; font-size: 12px; color: #999; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  .nuancier { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nuancier button { width: 34px; height: 34px; border-radius: 50%; border: 0; font-size: 16px; font-weight: 700; color: transparent; }
+  .nuancier button.on { color: #fff; text-shadow: 0 0 3px #000; }
+  .curseur { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+  .curseur span { width: 82px; color: #bbb; }
+  .curseur input { flex: 1; accent-color: #e11d2e; }
+  .outils { display: flex; gap: 6px; flex-wrap: wrap; }
+  .outils button { background: #26262a; color: #ddd; border: 0; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .outils button.on { background: #e11d2e; color: #fff; }
+  input[type=text] { width: 100%; background: #26262a; color: #fff; border: 0; border-radius: 8px; padding: 10px; font-size: 15px; margin-bottom: 8px; }
+  #bas { display: flex; gap: 8px; padding: 10px 14px; background: #0f0f11; }
+  #bas button { flex: 1; border: 0; border-radius: 10px; padding: 12px 0; font-size: 14px; font-weight: 700; }
+  #enregistrer { background: #26262a; color: #fff; }
+  #combattre { background: #e11d2e; color: #fff; }
+  #toast { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: #26262a; color: #fff; padding: 8px 16px; border-radius: 16px; font-size: 13px; opacity: 0; transition: opacity .3s; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="vue">
+    <canvas id="scene"></canvas>
+    <div id="cadrages">
+      <button data-c="corps" class="on">Corps</button><button data-c="torse">Torse</button><button data-c="visage">Visage</button>
+    </div>
+    <div id="outils-vue"><button id="garde">Voir en garde</button></div>
+    <div id="aide">Glisser à côté du combattant pour le tourner</div>
+  </div>
+  <div id="panneau">
+    <div id="onglets">
+      <button data-p="corps" class="on">Corps</button><button data-p="tenue">Tenue</button><button data-p="tatouages">Tatouages</button><button data-p="identite">Identité</button>
+    </div>
+    <div class="page on" id="p-corps">
+      <div class="bloc"><h3>Peau</h3><div class="nuancier" id="n-peau"></div></div>
+      <div class="bloc"><h3>Morphologie</h3>
+        <div class="curseur"><span>Taille</span><input type="range" id="taille" min="0.92" max="1.08" step="0.01"></div>
+        <div class="curseur"><span>Carrure</span><input type="range" id="carrure" min="0.88" max="1.14" step="0.01"></div>
+        <div class="curseur"><span>Corpulence</span><input type="range" id="corpulence" min="0.85" max="1.3" step="0.01"></div>
+        <div class="curseur"><span>Bras</span><input type="range" id="bras" min="0.85" max="1.3" step="0.01"></div>
+        <div class="curseur"><span>Jambes</span><input type="range" id="jambes" min="0.85" max="1.25" step="0.01"></div>
+      </div>
+    </div>
+    <div class="page" id="p-tenue">
+      <div class="bloc"><h3>Short</h3><div class="nuancier" id="n-short"></div></div>
+      <div class="bloc"><h3>Gants</h3><div class="nuancier" id="n-gants"></div></div>
+    </div>
+    <div class="page" id="p-tatouages">
+      <div class="bloc"><h3>Encre</h3><div class="nuancier" id="n-encre"></div></div>
+      <div class="bloc"><h3>Pinceau</h3>
+        <div class="curseur"><span>Épaisseur</span><input type="range" id="epaisseur" min="2" max="36" step="1" value="8"></div>
+        <div class="outils">
+          <button id="o-pinceau" class="on">Pinceau</button><button id="o-gomme">Gomme</button>
+          <button id="o-sym" class="on">Symétrie</button>
+        </div>
+      </div>
+      <div class="bloc"><div class="outils"><button id="annuler">Annuler</button><button id="effacer">Tout effacer</button></div></div>
+      <div class="bloc" style="font-size:12px;color:#999">Dessine directement sur le combattant : tatouages sur la peau, logo ou motif sur le short.</div>
+    </div>
+    <div class="page" id="p-identite">
+      <div class="bloc"><h3>Nom du combattant</h3><input type="text" id="nom" maxlength="20" placeholder="Ex. Koffi Yao"></div>
+      <div class="bloc"><h3>Surnom</h3><input type="text" id="surnom" maxlength="20" placeholder="Ex. Le Baobab"></div>
+    </div>
+    <div id="bas"><button id="enregistrer">Enregistrer</button><button id="combattre">Combattre</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="vendor/babylon.js"></script>
+<script src="js/apparence.js"></script>
+<script>
+(function () {
+  const B = window.BABYLON_AECM, V3 = B.Vector3, A = window.Apparence;
+  const $ = id => document.getElementById(id);
+  const canvas = $('scene');
+  const engine = new B.Engine(canvas, true, { stencil: false, preserveDrawingBuffer: false });
+  const scene = new B.Scene(engine);
+  scene.clearColor = new B.Color4(0.043, 0.043, 0.047, 1);
+  const cam = new B.FreeCamera('cam', new V3(0, 1.0, 3.4), scene);
+  new B.HemisphericLight('h', new V3(0, 1, 0), scene).intensity = 0.55;
+  const key = new B.DirectionalLight('k', new V3(-0.3, -0.8, -0.6), scene); key.intensity = 1.6;
+  const sol = B.CreateDisc('sol', { radius: 1.2, tessellation: 6 }, scene); sol.rotation.x = Math.PI / 2;
+  const sm = new B.StandardMaterial('sm', scene); sm.diffuseColor = new B.Color3(0.13, 0.13, 0.14); sm.specularColor = new B.Color3(0, 0, 0); sol.material = sm;
+
+  // cadrages : la caméra glisse vers la cible
+  const CADRES = { corps: [new V3(0, 1.0, 3.4), new V3(0, 0.92, 0)], torse: [new V3(0, 1.3, 1.65), new V3(0, 1.28, 0)], visage: [new V3(0, 1.62, 0.85), new V3(0, 1.6, 0)] };
+  let camPos = CADRES.corps[0].clone(), camCible = CADRES.corps[1].clone(), cadre = 'corps';
+  scene.onBeforeRenderObservable.add(() => {
+    const [p, c] = CADRES[cadre], t = look ? look.taille : 1;
+    camPos = V3.Lerp(camPos, p.multiplyByFloats(1, t, 1), 0.15);
+    camCible = V3.Lerp(camCible, c.multiplyByFloats(1, t, 1), 0.15);
+    cam.position.copyFrom(camPos); cam.setTarget(camCible);
+  });
+  document.querySelectorAll('#cadrages button').forEach(b => b.onclick = () => {
+    cadre = b.dataset.c;
+    document.querySelectorAll('#cadrages button').forEach(x => x.classList.toggle('on', x === b));
+  });
+
+  let look = A.charger(), f = null, idle = null, repos = [];
+
+  function toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = 0, 1600); }
+
+  // ---------- nuanciers et curseurs ----------
+  function nuancier(id, couleurs, cle, apres) {
+    const el = $(id); el.innerHTML = '';
+    couleurs.forEach(c => {
+      const b = document.createElement('button');
+      b.style.background = c; b.textContent = '✓';
+      b.onclick = () => { if (cle) look[cle] = c; apres(c); maj(); };
+      b.dataset.c = c; el.appendChild(b);
+    });
+  }
+  function maj() {
+    [['n-peau', 'peau'], ['n-short', 'short'], ['n-gants', 'gants'], ['n-encre', null]].forEach(([id, cle]) => {
+      const v = cle ? look[cle] : encre;
+      $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === v));
+    });
+  }
+  const couleurs = () => A.appliquer(f, look, scene, { couleurs: true });
+  nuancier('n-peau', A.TEINTES, 'peau', couleurs);
+  nuancier('n-short', A.SHORTS, 'short', couleurs);
+  nuancier('n-gants', ['#151515', '#f5f5f5', '#b01e23', '#1d4ed8', '#15803d', '#f59e0b'], 'gants', couleurs);
+  let encre = '#111111';
+  nuancier('n-encre', ['#111111', '#1e3a8a', '#7f1d1d', '#b01e23', '#15803d', '#f59e0b', '#f5f5f5', '#9ca3af'], null, c => { encre = c; outil = 'pinceau'; majOutils(); });
+
+  let morphT = null;
+  ['taille', 'carrure', 'corpulence', 'bras', 'jambes'].forEach(id => {
+    const el = $(id); el.value = look[id];
+    el.oninput = () => {
+      look[id] = +el.value;
+      clearTimeout(morphT); morphT = setTimeout(() => A.appliquer(f, look, scene, { morpho: true }), 30);
+    };
+  });
+  $('nom').value = look.nom; $('surnom').value = look.surnom;
+  $('nom').oninput = () => look.nom = $('nom').value.trim();
+  $('surnom').oninput = () => look.surnom = $('surnom').value.trim();
+
+  // onglets
+  document.querySelectorAll('#onglets button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#onglets button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.p));
+    if (b.dataset.p === 'tatouages') { arreterGarde(); if (cadre === 'corps') { cadre = 'torse'; majCadres(); } }
+  });
+  function majCadres() { document.querySelectorAll('#cadrages button').forEach(x => x.classList.toggle('on', x.dataset.c === cadre)); }
+
+  // ---------- dessin ----------
+  let outil = 'pinceau', sym = true;
+  function majOutils() {
+    $('o-pinceau').classList.toggle('on', outil === 'pinceau');
+    $('o-gomme').classList.toggle('on', outil === 'gomme');
+    $('o-sym').classList.toggle('on', sym);
+    maj();
+  }
+  $('o-pinceau').onclick = () => { outil = 'pinceau'; majOutils(); };
+  $('o-gomme').onclick = () => { outil = 'gomme'; majOutils(); };
+  $('o-sym').onclick = () => { sym = !sym; majOutils(); };
+
+  const historique = [];
+  function memoriser() {
+    const c = document.createElement('canvas'); c.width = c.height = A.TEX;
+    c.getContext('2d').drawImage(f.peau.dessin, 0, 0);
+    historique.push(c); if (historique.length > 8) historique.shift();
+  }
+  $('annuler').onclick = () => {
+    const c = historique.pop(); if (!c) return;
+    const ctx = f.peau.dessin.getContext('2d'); ctx.clearRect(0, 0, A.TEX, A.TEX); ctx.drawImage(c, 0, 0);
+    A.composer(f.peau);
+  };
+  $('effacer').onclick = () => { memoriser(); f.peau.dessin.getContext('2d').clearRect(0, 0, A.TEX, A.TEX); A.composer(f.peau); };
+
+  const estCorps = m => f && f.peau.parts.includes(m) && m.material && m.material.name !== 'gants';
+  function trait(a, b) {
+    const ctx = f.peau.dessin.getContext('2d');
+    const r = +$('epaisseur').value;
+    ctx.globalCompositeOperation = outil === 'gomme' ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = ctx.fillStyle = encre; ctx.lineWidth = r * 2; ctx.lineCap = 'round';
+    const T = A.TEX;
+    if (b && Math.hypot(a.x - b.x, a.y - b.y) < 0.04) {        // même îlot UV : trait continu
+      ctx.beginPath(); ctx.moveTo(b.x * T, b.y * T); ctx.lineTo(a.x * T, a.y * T); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(a.x * T, a.y * T, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  // point symétrique : on lance un rayon vers le côté opposé du corps
+  let rayon = null;
+  function symetrique(pi) {
+    const inv = f.root.getWorldMatrix().clone().invert();
+    const p = V3.TransformCoordinates(pi.pickedPoint, inv);
+    const n = V3.TransformNormal(pi.getNormal(true), inv).normalize();
+    p.x = -p.x; n.x = -n.x;
+    const w = f.root.getWorldMatrix();
+    const pw = V3.TransformCoordinates(p, w), nw = V3.TransformNormal(n, w).normalize();
+    rayon = rayon || scene.createPickingRay(0, 0, B.Matrix.Identity(), cam);
+    rayon.origin.copyFrom(pw.add(nw.scale(0.12)));
+    rayon.direction.copyFrom(nw.scale(-1)); rayon.length = 0.3;
+    const r = scene.pickWithRay(rayon, estCorps);
+    return r && r.hit ? r.getTextureCoordinates() : null;
+  }
+  let peint = false, prec = null, precS = null, tourne = null, rafDessin = false;
+  function dessinerA(x, y) {
+    const pi = scene.pick(x, y, estCorps);
+    if (!pi || !pi.hit) return false;
+    const uv = pi.getTextureCoordinates(); if (!uv) return false;
+    trait(uv, prec); prec = uv;
+    if (sym) { const s = symetrique(pi); if (s) { trait(s, precS); precS = s; } }
+    if (!rafDessin) { rafDessin = true; requestAnimationFrame(() => { rafDessin = false; A.composer(f.peau); }); }
+    return true;
+  }
+  const modeDessin = () => $('p-tatouages').classList.contains('on') && !idle;
+  let ecran = null;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    if (modeDessin()) {
+      memoriser(); prec = precS = null;
+      if (dessinerA(e.offsetX, e.offsetY)) { peint = true; ecran = [e.offsetX, e.offsetY]; return; }
+      historique.pop();
+    }
+    tourne = e.clientX;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (peint) {
+      // le geste est échantillonné tous les 3 px à l'écran : trait continu, même d'un îlot UV à l'autre
+      const [x0, y0] = ecran, dx = e.offsetX - x0, dy = e.offsetY - y0;
+      const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3));
+      for (let i = 1; i <= n; i++) if (!dessinerA(x0 + dx * i / n, y0 + dy * i / n)) prec = precS = null;
+      ecran = [e.offsetX, e.offsetY];
+      return;
+    }
+    if (tourne !== null && f) { f.root.rotation.y += (e.clientX - tourne) * 0.012; tourne = e.clientX; }
+  });
+  const fin = () => { peint = false; tourne = null; prec = precS = null; };
+  canvas.addEventListener('pointerup', fin); canvas.addEventListener('pointercancel', fin);
+
+  // ---------- aperçu en garde ----------
+  function arreterGarde() {
+    if (!idle) return;
+    idle.stop(); idle = null;
+    repos.forEach(([n, q, p]) => { if (q) n.rotationQuaternion.copyFrom(q); n.position.copyFrom(p); });
+    $('garde').classList.remove('on');
+  }
+  $('garde').onclick = async () => {
+    if (idle) return arreterGarde();
+    const an = await B.LoadAssetContainerAsync('3d/animations/Fight_Idle.glb', scene);
+    const src = an.animationGroups[0];
+    src.targetedAnimations.forEach(ta => {
+      if (ta.target.name === 'mixamorig:Hips' && ta.animation.targetProperty === 'position')
+        ta.animation.getKeys().forEach(k => k.value.scaleInPlace(0.01));
+    });
+    A.redresser(src);
+    idle = src.clone('garde', t => f.nodes[t.name] || null);
+    an.dispose();
+    idle.start(true);
+    $('garde').classList.add('on');
+  };
+
+  // ---------- enregistrer / combattre ----------
+  function sauver() {
+    const vide = !f.peau.dessin.getContext('2d').getImageData(0, 0, A.TEX, A.TEX).data.some((v, i) => i % 4 === 3 && v > 0);
+    look.tatouages = vide ? null : f.peau.dessin.toDataURL('image/png');
+    try { A.enregistrer(look); return true; } catch (e) { toast('Mémoire pleine : dessin trop lourd'); return false; }
+  }
+  $('enregistrer').onclick = () => { if (sauver()) toast('Combattant enregistré'); };
+  $('combattre').onclick = () => { if (sauver()) location.href = 'index.html'; };
+
+  // ---------- chargement ----------
+  (async () => {
+    const ct = await B.LoadAssetContainerAsync('3d/fighters/combattant_01.glb', scene);
+    ct.addAllToScene();
+    const root = new B.TransformNode('combattant', scene);
+    ct.meshes.forEach(m => { if (!m.parent) m.parent = root; });
+    const nodes = {}; ct.transformNodes.forEach(n => nodes[n.name] = n);
+    ct.transformNodes.forEach(n => repos.push([n, n.rotationQuaternion && n.rotationQuaternion.clone(), n.position.clone()]));
+    f = { root, nodes, meshes: ct.meshes };
+    A.appliquer(f, look, scene);
+    maj(); majOutils();
+    window.__f = f; window.__look = () => look;
+  })().catch(e => console.error(e));
+
+  engine.runRenderLoop(() => scene.render());
+  window.addEventListener('resize', () => engine.resize());
+  window.Gnanga = { pause: () => engine.stopRenderLoop(), resume: () => engine.runRenderLoop(() => scene.render()) };
+})();
+</script>
+</body>
+</html>

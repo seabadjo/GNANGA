@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>GNANGA · Carrière</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; font-family: 'Arial Black', 'Helvetica Neue', sans-serif; color: #fff;
+    background: radial-gradient(ellipse at 80% 20%, #2a0a0e 0%, #0b0b0d 60%); }
+  button { font-family: inherit; border: 0; color: #fff; cursor: pointer; }
+  .ico { width: 24px; height: 24px; color: #f2f2f2; display: block; flex-shrink: 0; }
+  .ecran { position: fixed; inset: 0; display: none; padding: 12px calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left)); }
+  .ecran.on { display: flex; }
+  /* boutons en biais, façon habillage TV */
+  .biais { transform: skewX(-12deg); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; font-size: 15px; font-style: italic; }
+  .biais > * { transform: skewX(12deg); }
+  .vif { background: #e11d2e; }
+  .gris { background: rgba(255,255,255,.09); }
+  .rond { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .rond .ico { width: 26px; height: 26px; }
+
+  /* ---------- tableau de bord ---------- */
+  #hub { flex-direction: column; gap: 10px; }
+  #haut { display: flex; align-items: center; gap: 12px; }
+  #chap { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 20px; font-style: italic; letter-spacing: 1px; }
+  .hex { width: 34px; height: 34px; background: #e11d2e; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); display: flex; align-items: center; justify-content: center; font-size: 16px; font-style: normal; }
+  #corps { flex: 1; min-height: 0; display: flex; gap: 12px; }
+  .col { background: rgba(255,255,255,.04); border-radius: 6px; padding: 12px 14px; overflow-y: auto; }
+  #fiche { width: 270px; flex-shrink: 0; }
+  #fiche .nom { font-size: 21px; font-style: italic; line-height: 1.05; }
+  #fiche .nom small { display: block; font-family: sans-serif; font-size: 13px; font-weight: 700; color: #e11d2e; margin-top: 3px; font-style: normal; }
+  .infos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 12px; }
+  .info { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+  .stat { display: flex; align-items: center; gap: 8px; margin-top: 9px; font-size: 13px; }
+  .stat .barre { flex: 1; height: 7px; background: rgba(255,255,255,.1); transform: skewX(-20deg); overflow: hidden; }
+  .stat .barre i { display: block; height: 100%; background: #f2f2f2; }
+  .stat b { width: 18px; text-align: right; }
+  .techs { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .techs span { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.1); display: flex; align-items: center; justify-content: center; }
+  .techs span .ico { width: 24px; height: 24px; }
+  .techs span.off { opacity: .25; }
+  #bas { display: flex; gap: 8px; margin-top: 14px; }
+  #combats { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .carte { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 16px 10px 12px; background: rgba(255,255,255,.06); border-radius: 4px; }
+  .carte.histoire { background: linear-gradient(100deg, #e11d2e 0%, #7a0f1a 55%, rgba(122,15,26,.3) 100%); }
+  .carte .qui { flex: 1; min-width: 0; }
+  .carte .n { font-size: 19px; font-style: italic; }
+  .carte .n small { font-family: sans-serif; font-weight: 700; font-style: normal; color: #ddd; font-size: 13px; margin-left: 6px; }
+  .carte .d { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-family: sans-serif; font-size: 13px; color: #ddd; }
+  .carte .d .ico { width: 20px; height: 20px; }
+  .styleIco { width: 46px; height: 46px; border-radius: 50%; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .styleIco .ico { width: 32px; height: 32px; }
+  .niv { letter-spacing: 1px; color: #f59e0b; }
+  .rep { width: 160px; height: 7px; background: rgba(255,255,255,.12); transform: skewX(-20deg); overflow: hidden; }
+  .rep i { display: block; height: 100%; background: #f59e0b; }
+  #classement { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  #classement .carte { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; }
+  #classement .n { font-size: 16px; }
+  #classement .n small { display: block; margin: 2px 0 0; }
+  #classement .biais { align-self: stretch; }
+  .go { padding: 6px 22px; }
+  .go .ico { width: 34px; height: 34px; }
+  #classement .go { background: #e11d2e; }
+  .carte.histoire .go { background: #fff; }
+  .carte.histoire .go .ico { color: #0b0b0d; }
+  .diff { display: flex; gap: 3px; }
+  .diff i { width: 10px; height: 14px; background: rgba(255,255,255,.18); transform: skewX(-20deg); }
+  .diff i.on { background: #e11d2e; }
+
+  /* ---------- planches d'histoire ---------- */
+  #histoire { flex-direction: column; justify-content: flex-end; padding-bottom: 26px; font-family: sans-serif; }
+  #histoire .lieu { position: absolute; top: 18px; left: calc(22px + env(safe-area-inset-left)); display: flex; align-items: center; gap: 12px; font-family: 'Arial Black', sans-serif; font-size: 32px; font-style: italic; }
+  #bulle { display: flex; align-items: flex-end; gap: 16px; max-width: 860px; margin: 0 auto; width: 100%; }
+  #portrait { width: 92px; height: 92px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: 'Arial Black', sans-serif; font-size: 34px; }
+  #texte { flex: 1; background: rgba(0,0,0,.6); border-radius: 6px; padding: 16px 20px; min-height: 92px; }
+  #texte .qui { font-family: 'Arial Black', sans-serif; font-size: 13px; letter-spacing: 1px; margin-bottom: 6px; color: #e11d2e; }
+  #texte .dit { font-size: 17px; line-height: 1.45; }
+  #texte.narr { text-align: center; font-style: italic; background: rgba(0,0,0,.4); }
+  #suite { align-self: flex-end; margin-top: 10px; opacity: .6; }
+
+  /* ---------- résultat, camp, début, panthéon ---------- */
+  #resultat, #camp, #debut, #pantheon { flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+  #resultat .gros { font-size: 56px; font-style: italic; letter-spacing: 3px; transform: skewX(-6deg); }
+  #resAdv { font-family: sans-serif; font-size: 14px; color: #bbb; font-weight: 700; }
+  #lignes { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; }
+  #lignes .l { display: flex; align-items: center; gap: 8px; font-size: 18px; font-style: italic; }
+  #lignes .ico { width: 34px; height: 34px; }
+  #activites { display: flex; gap: 14px; }
+  .act { width: 170px; padding: 16px 12px; background: rgba(255,255,255,.07); border-radius: 6px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .act > .ico { width: 70px; height: 70px; }
+  .act .plus { display: flex; align-items: center; gap: 6px; font-size: 17px; font-style: italic; color: #f59e0b; }
+  .act .plus .ico { width: 26px; height: 26px; }
+  #coach { display: flex; align-items: center; gap: 10px; padding: 8px 18px; font-size: 15px; font-style: italic; }
+  #coach.on { background: #e11d2e; }
+  #coach[disabled] { opacity: .3; }
+  #coach .ico { width: 28px; height: 28px; }
+  #debut .nom { font-size: 34px; font-style: italic; }
+  #debut > div:first-child .ico { width: 110px; height: 110px; }
+  #suite .ico { width: 34px; height: 34px; }
+  #listePantheon { max-height: 60vh; overflow-y: auto; width: min(620px, 90vw); display: flex; flex-direction: column; gap: 8px; }
+  h2 { margin: 0; font-size: 28px; font-style: italic; display: flex; align-items: center; gap: 10px; }
+  h2 .ico { width: 40px; height: 40px; }
+</style>
+</head>
+<body>
+
+<section class="ecran" id="debut">
+  <div data-ic="ceinture"></div>
+  <div class="nom" id="debutNom"></div>
+  <div style="display:flex;gap:12px;align-items:center">
+    <button class="rond gris" data-ic="retour" data-go="accueil.html"></button>
+    <button class="biais vif" id="commencer" style="padding:12px 40px"><span data-ic="combat"></span></button>
+    <button class="rond gris" data-ic="combattant" data-go="creer.html"></button>
+  </div>
+</section>
+
+<section class="ecran" id="hub">
+  <div id="haut">
+    <button class="rond gris" data-ic="retour" data-go="accueil.html"></button>
+    <div id="chap"></div>
+    <button class="rond gris" data-ic="pantheon" id="voirPantheon"></button>
+  </div>
+  <div id="corps">
+    <div class="col" id="fiche"></div>
+    <div class="col" id="combats"></div>
+  </div>
+</section>
+
+<section class="ecran" id="histoire">
+  <div class="lieu" id="hLieu"></div>
+  <div id="bulle"><div id="portrait"></div><div id="texte"><div class="qui" id="hQui"></div><div class="dit" id="hDit"></div></div></div>
+  <div id="suite" data-ic="suite"></div>
+</section>
+
+<section class="ecran" id="resultat">
+  <div id="resAdv"></div>
+  <div class="gros" id="resTitre"></div>
+  <div id="lignes"></div>
+  <button class="biais vif" id="resSuite" style="padding:10px 44px"><span data-ic="suite"></span></button>
+</section>
+
+<section class="ecran" id="camp">
+  <h2><span data-ic="sac"></span>CAMP</h2>
+  <div id="activites"></div>
+  <button class="biais gris" id="coach"></button>
+</section>
+
+<section class="ecran" id="pantheon">
+  <h2><span data-ic="pantheon"></span>PANTHÉON</h2>
+  <div id="listePantheon"></div>
+  <button class="rond gris" data-ic="retour" id="fermerPantheon"></button>
+</section>
+
+<script src="js/apparence.js"></script>
+<script src="js/icones.js"></script>
+<script src="js/carriere.js"></script>
+<script>
+(function () {
+  const C = window.Carriere, I = window.Icones, $ = id => document.getElementById(id);
+  const montrer = id => document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('on', e.id === id));
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const icones = root => root.querySelectorAll('[data-ic]').forEach(e => {
+    if (e.tagName === 'BUTTON' || e.tagName === 'DIV') e.innerHTML = I[e.dataset.ic]; else e.outerHTML = I[e.dataset.ic];
+  });
+  icones(document);
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.href = b.dataset.go);
+  let s = C.charger();
+  const m = C.moi();
+
+  // ---------- planches d'histoire ----------
+  const PORTRAITS = { 'Papa Séry': '#6b7280', 'Awa': '#f59e0b', 'Roi Kass': '#b45309', 'Speaker': '#1f2937' };
+  function planches(lignes, ch, fin) {
+    if (!lignes || !lignes.length) return fin();
+    const n = ch == null ? Math.min(3, Math.floor(Math.min(s.histoire, 19) / 5)) : ch, chap = C.CHAPITRES[n];
+    $('histoire').style.background = `radial-gradient(ellipse at 50% 30%, ${chap.fond[0]}, ${chap.fond[1]})`;
+    $('hLieu').innerHTML = `<span class="hex">${n + 1}</span>${esc(chap.titre.toUpperCase())}`;
+    let i = 0;
+    const afficher = () => {
+      const [qui, txt] = lignes[i];
+      const narr = !qui, nomQui = qui === 'moi' ? m.affiche : qui;
+      $('texte').classList.toggle('narr', narr);
+      $('portrait').style.display = narr ? 'none' : 'flex';
+      $('portrait').style.background = qui === 'moi' ? '#e11d2e' : (PORTRAITS[qui] || '#374151');
+      $('portrait').textContent = narr ? '' : nomQui.replace(/^(Papa|Roi) /, '').slice(0, 1).toUpperCase();
+      $('hQui').textContent = narr ? '' : nomQui.toUpperCase();
+      $('hDit').textContent = txt.replace(/\{moi\}/g, m.affiche);
+    };
+    $('histoire').onclick = () => { i++; if (i >= lignes.length) { $('histoire').onclick = null; fin(); } else afficher(); };
+    afficher(); montrer('histoire');
+  }
+
+  // ---------- tableau de bord ----------
+  const niveau = n => '★'.repeat(Math.max(1, Math.min(5, Math.round(n / 2))));
+  const style = a => `<div class="styleIco">${I[a.style]}</div>`;
+  const nomAdv = a => `<div class="n">${esc(a.nom)}<small>« ${esc(a.surnom)} »</small></div>`;
+  function hub() {
+    const p = C.prochains(s), n = Math.min(3, Math.floor(Math.min(s.histoire, 19) / 5));
+    $('chap').innerHTML = s.titre ? `${I.ceinture}CHAMPION` : `<span class="hex">${n + 1}</span>${esc(C.CHAPITRES[n].titre.toUpperCase())}`;
+    $('fiche').innerHTML = `<div class="nom">${esc(m.look.nom || '—')}${m.look.surnom ? `<small>« ${esc(m.look.surnom)} »</small>` : ''}</div>
+      <div class="infos">
+        <div class="info">${I.age}${s.age}</div>
+        <div class="info">${I.palmares}${s.victoires}-${s.defaites}${s.nuls ? '-' + s.nuls : ''}</div>
+        <div class="info">${I.rep}${s.rep}</div>
+        <div class="info">${I.argent}${C.fcfa(s.argent).replace(' FCFA', '')}</div>
+        ${s.titre ? `<div class="info">${I.ceinture}×${s.defenses}</div>` : ''}
+      </div>
+      ${C.STATS.map(k => `<div class="stat">${I[k]}<div class="barre"><i style="width:${s.stats[k] * 10}%"></i></div><b>${s.stats[k]}</b></div>`).join('')}
+      <div class="techs">${C.TECH.map(t => `<span class="${s.techniques.includes(t) ? '' : 'off'}">${I[t]}</span>`).join('')}</div>
+      <div id="bas"><button class="rond gris" id="retraite">${I.retraite}</button></div>`;
+
+    const go = (cle, cls = 'vif') => `<button class="biais ${cls} go" data-go2="${cle}"><span>${I.palmares}</span></button>`;
+    let html = '';
+    if (p.histoire) html += `<div class="carte histoire">${style(p.histoire)}<div class="qui">${nomAdv(p.histoire)}<div class="d"><span class="niv">${niveau(p.histoire.niveau)}</span></div></div>${go('histoire', 'gris')}</div>`;
+    if (p.defense) html += `<div class="carte histoire">${style(p.defense)}<div class="qui">${nomAdv(p.defense)}<div class="d">${I.ceinture}<span class="niv">${niveau(p.defense.niveau)}</span></div></div>${go('defense', 'gris')}</div>`;
+    if (p.reconquete) html += `<div class="carte histoire">${style(p.reconquete)}<div class="qui">${nomAdv(p.reconquete)}<div class="d">${I.ceinture}<span class="niv">${niveau(p.reconquete.niveau)}</span></div></div>${go('reconquete', 'gris')}</div>`;
+    if (p.verrou) {
+      const pct = Math.round((p.verrou.besoin - p.verrou.manque) / p.verrou.besoin * 100);
+      html += `<div class="carte">${style(p.verrou.adv)}<div class="qui">${nomAdv(p.verrou.adv)}<div class="d">${I.rep}<div class="rep"><i style="width:${pct}%"></i></div>${p.verrou.besoin - p.verrou.manque}/${p.verrou.besoin}</div></div><div class="styleIco">${I.verrou}</div></div>`;
+    }
+    if (p.classement.length) {
+      html += `<div id="classement">` + p.classement.map((a, i) =>
+        `<div class="carte"><div style="display:flex;align-items:center;gap:8px;width:100%">${style(a)}<div class="diff">${[0, 1, 2].map(k => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div></div>
+         ${nomAdv(a)}<div class="d"><span class="niv">${niveau(a.niveau)}</span></div>${go('c' + i, 'gris')}</div>`).join('') + '</div>';
+    }
+    $('combats').innerHTML = html;
+    $('combats').querySelectorAll('[data-go2]').forEach(b => b.onclick = () => {
+      const g = b.dataset.go2;
+      if (g === 'histoire') planches(C.HISTOIRE[p.histoire.index].intro, C.HISTOIRE[p.histoire.index].ch, () => C.lancer(s, p.histoire));
+      else if (g === 'defense') C.lancer(s, p.defense);
+      else if (g === 'reconquete') C.lancer(s, p.reconquete);
+      else C.lancer(s, p.classement[+g.slice(1)]);
+    });
+    // retraite : deux appuis (la WebView n'affiche pas toujours confirm())
+    $('retraite').onclick = e => {
+      const b = e.currentTarget;
+      if (!b.dataset.ok) { b.dataset.ok = 1; b.classList.replace('gris', 'vif'); return; }
+      C.retraite(s); s = null; pantheonEcran(true);
+    };
+    montrer('hub');
+  }
+
+  // ---------- après un combat ----------
+  function resultat(r) {
+    $('resAdv').textContent = r.adv.nom + ' « ' + r.adv.surnom + ' »';
+    $('resTitre').textContent = r.nul ? 'NUL' : r.gagne ? (r.methode === 'KO' ? 'VICTOIRE · KO' : 'VICTOIRE') : 'DÉFAITE';
+    $('resTitre').style.color = r.gagne ? '#fff' : '#9ca3af';
+    $('lignes').innerHTML = r.lignes.map(l => Array.isArray(l) ? `<div class="l">${I[l[0]] || ''}${esc(l[1])}</div>` : `<div class="l">${esc(l)}</div>`).join('');
+    $('resSuite').onclick = () => {
+      const ch = r.adv.type === 'histoire' ? C.HISTOIRE[r.adv.index].ch : null;
+      planches(r.planches, ch, () => introChapitre(camp));
+    };
+    montrer('resultat');
+  }
+  function introChapitre(suite) {
+    const ch = Math.floor(s.histoire / 5);
+    if (s.histoire < 20 && s.histoire % 5 === 0 && !s.vus['ch' + ch]) {
+      s.vus['ch' + ch] = 1; C.enregistrer(s);
+      return planches(C.CHAPITRES[ch].intro, ch, suite);
+    }
+    suite();
+  }
+  function camp() {
+    const acts = C.activites();
+    let coach = false;
+    const coachOk = s.histoire >= 5, assez = s.argent >= C.PRIX_COACH;
+    const btn = $('coach');
+    btn.style.display = coachOk ? 'inline-flex' : 'none';
+    btn.disabled = !assez; btn.classList.remove('on');
+    btn.innerHTML = `<span>${I.coach}</span><span>+1</span><span>${I.argent}</span><span>${C.fcfa(C.PRIX_COACH).replace(' FCFA', '')}</span>`;
+    btn.onclick = () => { coach = !coach; btn.classList.toggle('on', coach); dessiner(); };
+    const dessiner = () => {
+      $('activites').innerHTML = acts.map((a, i) => {
+        const v = s.stats[a.stat], apres = Math.min(C.STAT_MAX, v + (coach ? 2 : 1));
+        return `<button class="act" data-i="${i}">${I.activite[a.stat]}<span class="plus">${I[a.stat]}${v} → ${apres}</span></button>`;
+      }).join('');
+      $('activites').querySelectorAll('.act').forEach(b => b.onclick = () => { C.entrainer(s, acts[+b.dataset.i].stat, coach); hub(); });
+    };
+    dessiner();
+    montrer('camp');
+  }
+
+  function pantheonEcran(apresRetraite) {
+    const p = C.pantheon();
+    $('listePantheon').innerHTML = p.length ? p.map(c => `<div class="carte"><div class="qui"><div class="n">${esc(c.nom)}${c.surnom ? `<small>« ${esc(c.surnom)} »</small>` : ''}</div>
+      <div class="d">${I.palmares}${c.victoires}-${c.defaites} ${I.age}${c.age}${c.titre ? ' ' + I.ceinture + '×' + c.defenses : ''}</div></div></div>`).join('')
+      : `<div style="opacity:.3">${I.pantheon}</div>`;
+    $('fermerPantheon').onclick = () => apresRetraite || !s ? location.href = 'accueil.html' : hub();
+    montrer('pantheon');
+  }
+  $('voirPantheon').onclick = () => pantheonEcran(false);
+
+  // ---------- démarrage ----------
+  if (!s) {
+    $('debutNom').textContent = (m.look.nom || '') + (m.look.surnom ? ' « ' + m.look.surnom + ' »' : '');
+    $('commencer').onclick = () => { s = C.nouvelle(); introChapitre(hub); };
+    montrer('debut');
+  } else {
+    const r = C.resultatEnAttente(s);
+    if (r) resultat(C.appliquer(s, r));
+    else hub();
+  }
+  window.__carriere = () => s;
+})();
+</script>
+</body>
+</html>

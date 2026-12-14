@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>GNANGA</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; font-family: sans-serif; color: #fff; }
+  #scene { width: 100%; height: 100%; display: block; outline: none; }
+  #fps { position: fixed; top: 64px; left: 16px; font-size: 11px; opacity: .45; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; top: 10px; left: 16px; right: 16px; display: flex; align-items: flex-start; gap: 18px; pointer-events: none; }
+  .cote { flex: 1; }
+  .cote.droite { text-align: right; }
+  .nom { font-size: 13px; font-weight: 800; letter-spacing: 1px; margin-bottom: 4px; text-shadow: 0 1px 3px #000; }
+  .nom small { font-weight: 400; color: #bbb; margin: 0 6px; }
+  .barre { height: 11px; background: rgba(255,255,255,.12); border-radius: 6px; overflow: hidden; display: flex; }
+  .barre i { display: block; height: 100%; width: 100%; background: #f2f2f2; transition: width .25s; }
+  .barre.endu { height: 5px; margin-top: 4px; width: 70%; }
+  .barre.endu i { background: #f59e0b; transition: width .1s; }
+  .droite .barre { justify-content: flex-end; margin-left: auto; }
+  #chrono { min-width: 64px; text-align: center; font-size: 22px; font-weight: 800; background: rgba(0,0,0,.55); border-radius: 8px; padding: 4px 8px; }
+  #msg { position: fixed; top: 32%; width: 100%; text-align: center; font-size: 46px; font-weight: 900; letter-spacing: 6px; opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 2px 12px #000; }
+
+  /* ---------- commandes ---------- */
+  .pad { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+  #joy { position: fixed; left: calc(22px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%; background: rgba(20,20,24,.5); touch-action: none; }
+  #joy::before, #joy::after { content: '◀'; position: absolute; top: 50%; left: 12px; transform: translateY(-50%); font-size: 14px; color: rgba(255,255,255,.35); }
+  #joy::after { content: '▶'; left: auto; right: 12px; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(240,240,240,.75); transition: transform .08s; pointer-events: none; }
+  #joy.on #knob { transition: none; background: #fff; }
+  #gauche { left: calc(170px + env(safe-area-inset-left)); grid-template-columns: 78px; grid-template-rows: 78px; }
+  #droite { right: calc(18px + env(safe-area-inset-right)); grid-template-columns: repeat(3, 66px); grid-template-rows: repeat(2, 66px); }
+  .b { border: 0; border-radius: 50%; background: rgba(20,20,24,.62); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .5px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; touch-action: none; }
+  .b span { font-size: 20px; line-height: 1; margin-bottom: 2px; }
+  .b.on { background: rgba(225,29,46,.85); }
+  .b.pied { background: rgba(40,40,46,.7); }
+  .b.vide { opacity: .35; }
+  #garde { font-size: 13px; }
+  .b .ico { width: 40px; height: 40px; color: #f2f2f2; }
+  #garde .ico { width: 50px; height: 50px; }
+  #fin button .ico, #creer .ico { width: 34px; height: 34px; color: #fff; display: block; }
+  #creer .ico { width: 22px; height: 22px; }
+  #fin { position: fixed; top: 52%; width: 100%; display: none; justify-content: center; gap: 12px; }
+  #fin button { border: 0; border-radius: 14px; padding: 12px 26px; font-size: 15px; font-weight: 800; color: #fff; background: #26262a; }
+  #fin button.vif { background: #e11d2e; }
+  #creer { position: fixed; top: 60px; right: 16px; border: 0; border-radius: 50%; padding: 9px; font-size: 12px; font-weight: 700; color: #ddd; background: rgba(20,20,24,.62); }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="hud">
+  <div class="cote"><div class="nom" id="nomA"></div><div class="barre"><i id="vieA"></i></div><div class="barre endu"><i id="enduA"></i></div></div>
+  <div id="chrono">3:00</div>
+  <div class="cote droite"><div class="nom" id="nomB"></div><div class="barre"><i id="vieB"></i></div><div class="barre endu"><i id="enduB"></i></div></div>
+</div>
+<div id="msg"></div>
+<div id="fps"></div>
+<button id="creer" data-ic="retour" onclick="location.href='accueil.html'"></button>
+
+<div id="joy"><div id="knob"></div></div>
+<div class="pad" id="gauche">
+  <button class="b" id="garde" data-a="garde"></button>
+</div>
+<div class="pad" id="droite">
+  <button class="b" data-a="Hook"></button>
+  <button class="b" data-a="Uppercut"></button>
+  <button class="b pied" data-a="Roundhouse_Kick"></button>
+  <button class="b" data-a="Lead_Jab"></button>
+  <button class="b" data-a="Jab_Cross"></button>
+  <button class="b pied" data-a="Mma_Kick"></button>
+</div>
+<div id="fin"></div>
+
+<script src="vendor/babylon.js"></script>
+<script src="js/apparence.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/icones.js"></script>
+<script>
+// Combat jouable (phase 1). Le joueur dirige le combattant rouge (sa création), l'ordinateur le bleu.
+// Chaque coup a une allonge mesurée sur le squelette ; la réaction ne part qu'au contact réel du gant
+// ou du pied avec la tête ou le tronc adverse. Une garde levée encaisse une partie des dégâts.
+(function () {
+  const B = window.BABYLON_AECM;
+  const V3 = B.Vector3;
+  const $ = id => document.getElementById(id);
+  // icônes dessinées à la place des textes
+  document.querySelectorAll('.b').forEach(b => { b.innerHTML = window.Icones[b.dataset.a] || ''; });
+  $('creer').innerHTML = window.Icones.retour;
+  const canvas = $('scene');
+  const engine = new B.Engine(canvas, true, { stencil: false, preserveDrawingBuffer: false });
+  const scene = new B.Scene(engine);
+  const decor = window.Decor.construire(scene);
+
+  // Caméra de retransmission : de côté, au-dessus du grillage ; elle suit le milieu des combattants
+  const cam = new B.FreeCamera('cam', new V3(0, 3.5, -7.4), scene);
+  cam.fov = 0.56; cam.minZ = 0.1;
+  let camX = 0;
+
+  const MX = n => 'mixamorig:' + n;
+  const IDLE = 'Fight_Idle', GARDE = 'Standing_Block_Idle';
+  const STEPS = ['Short_Step_Forward', 'Step_Backward'];
+  const ATTACKS = ['Lead_Jab', 'Jab_Cross', 'Hook', 'Uppercut', 'Mma_Kick', 'Roundhouse_Kick'];
+  const DAMAGE = { Lead_Jab: 6, Jab_Cross: 9, Hook: 12, Uppercut: 12, Mma_Kick: 11, Roundhouse_Kick: 16 };
+  const COUT = { Lead_Jab: 8, Jab_Cross: 12, Hook: 16, Uppercut: 16, Mma_Kick: 18, Roundhouse_Kick: 26 };   // endurance
+  const CLIPS = [IDLE, GARDE, ...STEPS, ...ATTACKS, 'Head_Hit', 'Hit_To_Body', 'Knocked_Out', 'Victory'];
+  const STRIKERS = ['LeftHandMiddle1', 'RightHandMiddle1', 'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase'].map(MX);
+  const MIN_GAP = 0.85;                 // en garde les bustes penchent en avant : en dessous, les corps se traversent
+  const LIMITE = decor.R * 0.82;        // le grillage
+  const DUREE = 180;
+
+  // ---------- mode carrière : le combat est décrit par carriere.html ----------
+  const SPEC = new URLSearchParams(location.search).get('mode') === 'carriere'
+    ? (() => { try { return JSON.parse(localStorage.getItem('gnanga.combat') || 'null'); } catch (e) { return null; } })() : null;
+  // stats 1 à 10 → multiplicateurs ; 5 = combattant moyen (combat rapide)
+  function mods(st) {
+    const s = Object.assign({ puissance: 5, vitesse: 5, cardio: 5, defense: 5, lutte: 5 }, st || {});
+    return { frappe: 0.75 + 0.05 * s.puissance, vitesse: 0.92 + 0.015 * s.vitesse, souffle: 0.7 + 0.06 * s.cardio,
+             cout: 1.1 - 0.02 * s.cardio, encaisse: 1.15 - 0.035 * s.defense };
+  }
+  const MES_TECH = SPEC ? SPEC.moi.techniques : ATTACKS;
+
+  async function loadFighter(x, look, stats) {
+    const ct = await B.LoadAssetContainerAsync('3d/fighters/combattant_01.glb', scene);
+    ct.addAllToScene();
+    const root = new B.TransformNode('combattant', scene);
+    root.position.x = x;
+    root.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2;
+    ct.meshes.forEach(m => { if (!m.parent) m.parent = root; });
+    const nodes = {}; ct.transformNodes.forEach(n => nodes[n.name] = n);
+    const f = { root, nodes, meshes: ct.meshes, anims: {}, cur: null, hp: 100, st: 100, busy: false, guard: false, x0: x, look, mod: mods(stats) };
+    window.Apparence.appliquer(f, look, scene);     // couleurs, morphologie et tatouages, en pose de repos
+    decor.ombre(() => wpos(f, MX('Hips')));
+    return f;
+  }
+
+  // position monde d'un os (on recalcule la chaîne depuis la racine : valable même hors rendu)
+  function wpos(f, name) {
+    const chain = [];
+    for (let n = f.nodes[name]; n; n = n.parent) chain.unshift(n);
+    chain.forEach(n => n.computeWorldMatrix(true));
+    return f.nodes[name].getAbsolutePosition().clone();
+  }
+  const fwd = f => f.root.rotation.y > 0 ? 1 : -1;       // sens de l'adversaire sur l'axe x
+
+  async function loadClips(fighters) {
+    for (const name of CLIPS) {
+      const an = await B.LoadAssetContainerAsync('3d/animations/' + name + '.glb', scene);
+      const src = an.animationGroups[0];
+      // clips Mixamo : déplacement des hanches en centimètres, le personnage est en mètres
+      src.targetedAnimations.forEach(ta => {
+        if (ta.target.name === MX('Hips') && ta.animation.targetProperty === 'position')
+          ta.animation.getKeys().forEach(k => k.value.scaleInPlace(0.01));
+      });
+      if (name !== 'Knocked_Out') window.Apparence.redresser(src);   // garde moins penchée
+      fighters.forEach(f => { f.anims[name] = src.clone(name, t => f.nodes[t.name] || null); f.anims[name].stop(); });
+      an.dispose();
+    }
+  }
+
+  // ---------- mesures sur le squelette (une fois, au chargement) ----------
+  const INFO = {};
+  function sample(f, name, cb) {
+    const g = f.anims[name];
+    g.start(false, 1, g.from, g.to); g.pause();
+    for (let fr = g.from; fr <= g.to; fr += 2) { g.goToFrame(fr); cb(fr); }
+    g.stop();
+  }
+  function measure(f) {
+    const fps = f.anims[IDLE].targetedAnimations[0].animation.framePerSecond;
+    for (const name of CLIPS) INFO[name] = { fps, move: 0 };
+    for (const name of ATTACKS) {
+      let best = { reach: -1 };
+      const traces = {};
+      sample(f, name, fr => {
+        const r = f.root.position;
+        STRIKERS.forEach(s => {
+          const p = wpos(f, s);
+          if (p.y < 0.95 || p.y > 1.85) return;       // seulement à hauteur de tronc ou de tête
+          const d = (p.x - r.x) * fwd(f);
+          (traces[s] = traces[s] || []).push([fr, d]);
+          if (d > best.reach) best = { reach: d, striker: s, frame: fr, y: p.y };
+        });
+      });
+      const act = traces[best.striker].filter(([, d]) => d > best.reach - 0.15).map(([fr]) => fr);
+      Object.assign(INFO[name], best, { from: Math.min(...act), to: Math.max(...act) });
+    }
+    // déplacement intégré aux clips : retiré des hanches, c'est la racine qui le fait au même rythme
+    for (const name of CLIPS) {
+      if (name === IDLE || name === GARDE || name === 'Knocked_Out' || name === 'Victory') continue;
+      let a = null, b = null;
+      sample(f, name, () => { const p = wpos(f, MX('Hips')); if (!a) a = p; b = p; });
+      const move = (b.x - a.x) * fwd(f);
+      if (Math.abs(move) < 0.03) continue;
+      INFO[name].move = move;
+      f.anims[name].targetedAnimations.forEach(ta => {
+        if (ta.target.name !== MX('Hips') || ta.animation.targetProperty !== 'position') return;
+        const ks = ta.animation.getKeys(), k0 = ks[0], k1 = ks[ks.length - 1];
+        const dx = k1.value.x - k0.value.x, dz = k1.value.z - k0.value.z, span = (k1.frame - k0.frame) || 1;
+        ks.forEach(k => { const t = (k.frame - k0.frame) / span; k.value.x -= dx * t; k.value.z -= dz * t; });
+      });
+    }
+  }
+
+  // ---------- lecture des clips ----------
+  function play(f, name, loop, scale = 1) {
+    if (f.cur && f.cur !== f.anims[name]) f.cur.stop();
+    if (f.mover) { scene.onBeforeRenderObservable.remove(f.mover); f.mover = null; }
+    const g = f.cur = f.anims[name];
+    g.start(loop, 1, g.from, g.to);
+    f.t0 = performance.now(); f.clip = name;
+    const move = (INFO[name] && INFO[name].move || 0) * scale;
+    if (move) {
+      const dur = (g.to - g.from) / INFO[name].fps * 1000, x0 = f.root.position.x, t0 = f.t0;
+      f.mover = scene.onBeforeRenderObservable.add(() => {
+        let x = x0 + fwd(f) * move * Math.min(1, (performance.now() - t0) / dur);
+        const other = f === A ? Bf : A;
+        if (other && (other.root.position.x - x) * fwd(f) < MIN_GAP) x = other.root.position.x - fwd(f) * MIN_GAP;
+        f.root.position.x = Math.max(-LIMITE, Math.min(LIMITE, x));
+      });
+    }
+    return g;
+  }
+  const ended = g => new Promise(res => g.onAnimationGroupEndObservable.addOnce(res));
+  const wait = ms => new Promise(res => setTimeout(res, ms));
+  const gap = () => Math.abs(A.root.position.x - Bf.root.position.x);
+  const autre = f => f === A ? Bf : A;
+  const libre = f => !f.busy && !over && f.hp > 0;
+
+  async function step(f, dist) {
+    if (!libre(f)) return;
+    f.busy = true;
+    const name = dist > 0 ? STEPS[0] : STEPS[1];
+    const len = Math.abs(INFO[name].move) || 0.3;
+    const g = play(f, name, false, Math.min(1, Math.abs(dist) / len));
+    await ended(g);
+    f.busy = false;
+    if (f.clip === name) repos(f);
+  }
+  function repos(f) { if (f.hp > 0 && !over) play(f, f.guard ? GARDE : IDLE, true); }
+
+  function setGarde(f, on) {
+    f.guard = on;
+    if (libre(f)) play(f, on ? GARDE : IDLE, true);
+  }
+
+  // contact : le point qui frappe entre dans la sphère de la tête ou du tronc adverse
+  function contact(att, def, striker) {
+    const p = wpos(att, striker);
+    const head = wpos(def, MX('Head')).add(wpos(def, MX('HeadTop_End'))).scale(0.5);
+    if (V3.Distance(p, head) < 0.19) return 'head';
+    for (const t of ['Spine2', 'Spine1', 'Spine']) if (V3.Distance(p, wpos(def, MX(t))) < 0.21) return 'body';
+    return null;
+  }
+
+  async function attack(att, name) {
+    if (!libre(att)) return false;
+    const cout = COUT[name] * att.mod.cout;
+    if (att.st < cout * 0.5) { flash(att); return false; }     // trop essoufflé
+    const def = autre(att), inf = INFO[name];
+    att.busy = true; att.st = Math.max(0, att.st - cout);
+    att.lastAttack = performance.now();
+    const g = play(att, name, false);
+    // un combattant fatigué frappe moins vite et moins fort
+    const forme = 0.6 + 0.4 * Math.min(1, att.st / 40 + 0.2);
+    g.speedRatio = (0.85 + 0.15 * forme) * att.mod.vitesse;
+    let hit = null;
+    const obs = scene.onBeforeRenderObservable.add(() => {
+      if (hit || over) return;
+      const fr = g.from + (performance.now() - att.t0) / 1000 * inf.fps * g.speedRatio;
+      if (fr < inf.from - 4 || fr > inf.to + 2) return;
+      hit = contact(att, def, inf.striker);
+      if (hit) react(def, att, hit, Math.max(1, Math.round(DAMAGE[name] * forme * att.mod.frappe * def.mod.encaisse)));
+    });
+    await ended(g);
+    scene.onBeforeRenderObservable.remove(obs);
+    att.busy = false;
+    if (att.clip === name) repos(att);
+    return !!hit;
+  }
+
+  async function react(def, att, where, dmg) {
+    const bloque = def.guard && !def.busy;
+    def.hp -= bloque ? Math.ceil(dmg * 0.2) : dmg;
+    def.st = Math.max(0, def.st - (bloque ? 6 : 3));
+    hud();
+    if (navigator.vibrate && (def === A || att === A)) navigator.vibrate(bloque ? 15 : 40);
+    if (def.hp <= 0) return ko(def, att);
+    if (bloque) return;                                // la garde encaisse sans réaction
+    def.busy = true;
+    const g = play(def, where === 'head' ? 'Head_Hit' : 'Hit_To_Body', false);
+    await ended(g);
+    def.busy = false;
+    if (def.clip !== IDLE) repos(def);
+  }
+
+  async function ko(perdant, gagnant) {
+    if (over) return;
+    over = true;
+    perdant.busy = true;
+    play(perdant, 'Knocked_Out', false);
+    await wait(900);
+    play(gagnant, 'Victory', false); say('K.O.');
+    finCombat({ victoire: gagnant === A, methode: 'KO' });
+  }
+
+  // ---------- HUD ----------
+  const msg = $('msg');
+  function say(t) { msg.textContent = t; msg.style.opacity = t ? 1 : 0; }
+  function hud() {
+    $('vieA').style.width = Math.max(0, A.hp) + '%'; $('vieB').style.width = Math.max(0, Bf.hp) + '%';
+    $('enduA').style.width = A.st + '%'; $('enduB').style.width = Bf.st + '%';
+  }
+  function flash(f) {
+    if (f !== A) return;
+    const e = $('enduA').parentNode; e.style.background = 'rgba(225,29,46,.6)'; setTimeout(() => e.style.background = '', 250);
+  }
+  function finCombat(res) {
+    const fin = $('fin'); fin.innerHTML = '';
+    const bouton = (ic, vif, fn) => { const b = document.createElement('button'); b.innerHTML = window.Icones[ic]; if (vif) b.className = 'vif'; b.onclick = fn; fin.append(b); };
+    if (SPEC) {
+      // carrière : on enregistre le résultat ; après une défaite, on peut rejouer sans rien perdre
+      bouton('suite', true, () => { localStorage.setItem('gnanga.resultat', JSON.stringify(Object.assign({ id: SPEC.id }, res))); location.href = 'carriere.html'; });
+      if (!res.victoire || res.nul) bouton('combat', false, combat);
+    } else {
+      bouton('combat', true, combat);
+      bouton('retour', false, () => location.href = 'accueil.html');
+    }
+    fin.style.display = 'flex';
+  }
+
+  // ---------- commandes du joueur (tactile + clavier pour les tests sur PC) ----------
+  function action(a, on = true) {
+    if (!A || over) return;
+    if (a === 'garde') return setGarde(A, on);
+    if (!on) return;
+    if (MES_TECH.includes(a)) attack(A, a);
+  }
+  document.querySelectorAll('.b').forEach(b => {
+    const a = b.dataset.a;
+    if (ATTACKS.includes(a) && !MES_TECH.includes(a)) b.classList.add('vide');     // technique pas encore apprise
+    b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); action(a, true); });
+    const fin = () => { b.classList.remove('on'); if (a === 'garde') action(a, false); };
+    b.addEventListener('pointerup', fin); b.addEventListener('pointercancel', fin); b.addEventListener('pointerleave', fin);
+  });
+  // ---------- joystick : gauche / droite = reculer / avancer, tant qu'on le tient ----------
+  let joyX = 0;
+  const joy = $('joy'), knob = $('knob');
+  function joyMaj(e) {
+    const r = joy.getBoundingClientRect(), R = r.width / 2;
+    let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+    const l = Math.hypot(dx, dy), max = R - 20;
+    if (l > max) { dx *= max / l; dy *= max / l; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    joyX = dx / max;
+  }
+  joy.addEventListener('pointerdown', e => { joy.setPointerCapture(e.pointerId); joy.classList.add('on'); joyMaj(e); });
+  joy.addEventListener('pointermove', e => { if (joy.classList.contains('on')) joyMaj(e); });
+  const joyFin = () => { joy.classList.remove('on'); knob.style.transform = ''; joyX = 0; };
+  joy.addEventListener('pointerup', joyFin); joy.addEventListener('pointercancel', joyFin);
+  addEventListener('keydown', e => { if (e.key === 'ArrowLeft') joyX = -1; if (e.key === 'ArrowRight') joyX = 1; });
+  addEventListener('keyup', e => { if ((e.key === 'ArrowLeft' && joyX < 0) || (e.key === 'ArrowRight' && joyX > 0)) joyX = 0; });
+  function deplacer() {
+    // pas enchaînés tant que le joystick est poussé ; plus on pousse, plus le pas est long
+    if (!A || Math.abs(joyX) < 0.3 || !libre(A) || A.guard) return;
+    step(A, Math.sign(joyX) * fwd(A) * (0.22 + 0.25 * Math.min(1, Math.abs(joyX))));
+  }
+
+  const TOUCHES = { ' ': 'garde', j: 'Lead_Jab', k: 'Jab_Cross', l: 'Mma_Kick', u: 'Hook', i: 'Uppercut', o: 'Roundhouse_Kick' };
+  addEventListener('keydown', e => { const a = TOUCHES[e.key]; if (a && !e.repeat) action(a, true); });
+  addEventListener('keyup', e => { const a = TOUCHES[e.key]; if (a) action(a, false); });
+
+  // ---------- adversaire piloté par l'ordinateur ----------
+  const IA = SPEC ? SPEC.ia : { agressivite: 0.42, garde: 0.35, esquive: 0.15 };
+  function planIA() {
+    if (!IA.poids) return ATTACKS[Math.floor(Math.random() * ATTACKS.length)];
+    const total = ATTACKS.reduce((t, a) => t + (IA.poids[a] || 0), 0);
+    let r = Math.random() * total;
+    for (const a of ATTACKS) { r -= IA.poids[a] || 0; if (r <= 0) return a; }
+    return ATTACKS[0];
+  }
+  let iaPlan = null;
+  async function ia() {
+    if (over || !Bf || !libre(Bf)) return;
+    const d = gap(), now = performance.now();
+    // réagit à une attaque du joueur qui part
+    if (A.busy && A.clip && ATTACKS.includes(A.clip) && now - A.lastAttack < 220 && d < INFO[A.clip].reach + 0.2) {
+      const r = Math.random();
+      if (r < IA.garde) { setGarde(Bf, true); setTimeout(() => setGarde(Bf, false), 700); return; }
+      if (r < IA.garde + IA.esquive) return step(Bf, -0.4);
+    }
+    if (Bf.guard) return;
+    if (!iaPlan) iaPlan = planIA();
+    const portee = INFO[iaPlan].reach;
+    if (d > portee + 0.12) return step(Bf, Math.min(0.45, d - portee));
+    if (d < MIN_GAP + 0.04 && Math.random() < 0.3) return step(Bf, -0.3);
+    if (Bf.st < 25) { if (Math.random() < 0.4) step(Bf, -0.4); return; }       // reprend son souffle
+    if (Math.random() < IA.agressivite) { const a = iaPlan; iaPlan = null; await attack(Bf, a); }
+  }
+
+  // ---------- boucle de combat ----------
+  let A, Bf, over = false, chrono = DUREE;
+  async function combat() {
+    over = false; chrono = DUREE; $('fin').style.display = 'none'; say('');
+    [A, Bf].forEach(f => { f.hp = 100; f.st = 100; f.busy = false; f.guard = false; f.root.position.x = f.x0; play(f, IDLE, true); });
+    hud();
+    if (SPEC) { say(SPEC.titre.toUpperCase()); await wait(1400); }
+    say('COMBATTEZ !'); await wait(1100); say('');
+  }
+
+  (async () => {
+    const moi = window.Apparence.charger();
+    let lui = SPEC ? Object.assign({}, SPEC.lui.look) : window.Apparence.aleatoire();
+    if (lui.short === moi.short) lui.short = moi.short === '#1d4ed8' ? '#b01e23' : '#1d4ed8';
+    A = await loadFighter(-1.1, moi, SPEC && SPEC.moi.stats);
+    Bf = await loadFighter(1.1, lui, SPEC && SPEC.lui.stats);
+    const nom = (el, l, d, droite) => {
+      el.textContent = '';
+      const s = document.createElement('small'); if (l.surnom) s.textContent = '« ' + l.surnom + ' »';
+      const n = document.createTextNode(l.nom || d);
+      droite ? (el.append(s, n)) : el.append(n, s);
+    };
+    nom($('nomA'), moi, 'TOI'); nom($('nomB'), lui, 'ADVERSAIRE', true);
+    await loadClips([A, Bf]);
+    measure(A);
+    CLIPS.forEach(n => [A, Bf].forEach(f => f.anims[n].targetedAnimations.forEach(ta => {
+      ta.animation.enableBlending = true; ta.animation.blendingSpeed = 0.14;
+    })));
+    window.__info = INFO; window.__f = { A: () => A, B: () => Bf };
+    // les bustes ne se traversent pas
+    scene.onAfterAnimationsObservable.add(() => {
+      if (over) return;
+      const deficit = 0.42 - (wpos(Bf, MX('Spine2')).x - wpos(A, MX('Spine2')).x);
+      if (deficit > 0) { A.root.position.x -= deficit / 2; Bf.root.position.x += deficit / 2; }
+    });
+    // endurance, chrono, IA
+    let iaT = 0;
+    scene.onBeforeRenderObservable.add(() => {
+      const dt = engine.getDeltaTime() / 1000;
+      if (!over) {
+        [A, Bf].forEach(f => { if (!f.busy) f.st = Math.min(100, f.st + dt * (f.guard ? 6 : 14) * f.mod.souffle); });
+        chrono -= dt;
+        if (chrono <= 0) {
+          chrono = 0; over = true;
+          const g = A.hp === Bf.hp ? null : A.hp > Bf.hp ? A : Bf;
+          [A, Bf].forEach(f => play(f, f === g ? 'Victory' : IDLE, f !== g));
+          say(g ? (g === A ? 'VICTOIRE AUX POINTS' : 'DÉFAITE AUX POINTS') : 'MATCH NUL');
+          finCombat({ victoire: g === A, nul: !g, methode: 'points' });
+        }
+        iaT += dt; if (iaT > 0.25) { iaT = 0; ia(); }
+        deplacer();
+      }
+      const s = Math.ceil(chrono); $('chrono').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      $('enduA').style.width = A.st + '%'; $('enduB').style.width = Bf.st + '%';
+      // caméra : suit le milieu des combattants, recule quand ils s'éloignent
+      const mid = (A.root.position.x + Bf.root.position.x) / 2;
+      camX += (mid - camX) * 0.06;
+      const recul = Math.max(0, gap() - 1.4) * 0.6;
+      cam.position.set(camX, 3.5 + recul * 0.3, -7.4 - recul);
+      cam.setTarget(new V3(camX, 0.95, 0));
+    });
+    await combat();
+  })().catch(e => console.error(e));
+
+  const fps = $('fps');
+  let paused = false;
+  engine.runRenderLoop(() => {
+    if (paused) return;
+    scene.render();
+    fps.textContent = engine.getFps().toFixed(0) + ' fps';
+  });
+  addEventListener('resize', () => engine.resize());
+  window.Gnanga = { pause: () => { paused = true; }, resume: () => { paused = false; } };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Gnanga - visionneuse</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; font: 13px sans-serif; color: #fff; }
+  #c { width: 100%; height: 100%; display: block; }
+  #info { position: fixed; left: 12px; top: 12px; opacity: .85; white-space: pre; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"></div>
+<script src="../app/src/main/assets/www/vendor/babylon.js"></script>
+<script>
+// Visionneuse de test : ?f=<glb du personnage>&a=<glb d'animation>&clip=<nom>&vue=0..3&t=<secondes>
+const B = window.BABYLON_AECM, q = new URLSearchParams(location.search);
+const engine = new B.Engine(document.getElementById('c'), true);
+const scene = new B.Scene(engine);
+scene.clearColor = new B.Color4(0.07, 0.07, 0.08, 1);
+const cam = new B.FreeCamera('cam', new B.Vector3(0, 1.0, -3.6), scene);
+cam.setTarget(new B.Vector3(0, 0.95, 0)); cam.minZ = 0.01;
+new B.HemisphericLight('h', new B.Vector3(0, 1, 0), scene).intensity = 0.7;
+const key = new B.DirectionalLight('k', new B.Vector3(-0.4, -0.8, 1), scene); key.intensity = 1.8;
+const pivot = new B.TransformNode('pivot', scene);
+pivot.rotation.y = Number(q.get('vue') || 0) * Math.PI / 2;
+const info = document.getElementById('info');
+const skin = h => B.Color3.FromHexString(h).toLinearSpace();
+(async () => {
+  const ct = await B.LoadAssetContainerAsync(q.get('f'), scene);
+  ct.addAllToScene();
+  ct.meshes.forEach(m => { if (!m.parent) m.parent = pivot; });
+  ct.materials.forEach(m => {
+    if (m.name === 'peau') { m.albedoColor = skin(q.get('peau') || '#5a3420'); m.metallic = 0; m.roughness = 0.6; }
+    if (m.name === 'short') { m.albedoColor = skin(q.get('short') || '#b01e23'); m.metallic = 0; m.roughness = 0.8; }
+    if (m.name === 'gants') { m.albedoColor = skin(q.get('gants') || '#111111'); m.metallic = 0; m.roughness = 0.45; }
+  });
+  let txt = (q.get('f') || '').split('/').pop() + ` · ${ct.skeletons.length} squelette(s), ${ct.skeletons[0] ? ct.skeletons[0].bones.length : 0} os`;
+  if (q.get('a')) {
+    const an = await B.LoadAssetContainerAsync(q.get('a'), scene);
+    // retarget par nom d'os : les clips Mixamo visent des nœuds « mixamorig:* »
+    const nodes = {};
+    ct.transformNodes.forEach(n => nodes[n.name] = n);
+    const groups = an.animationGroups;
+    const pick = groups.find(g => g.name === q.get('clip')) || groups[0];
+    const nClips = groups.length;
+    // les clips Mixamo donnent le déplacement des hanches en centimètres ; le personnage est en mètres
+    pick.targetedAnimations.forEach(ta => {
+      if (ta.target.name === 'mixamorig:Hips' && ta.animation.targetProperty === 'position')
+        ta.animation.getKeys().forEach(k => k.value.scaleInPlace(0.01));
+    });
+    const g = pick.clone('jeu', t => nodes[t.name] || null);
+    an.dispose();
+    const t = q.get('t');
+    if (t !== null) { g.start(false); g.goToFrame(Number(t) * 30); g.pause(); }
+    else g.start(true);
+    txt += `\nclip : ${pick.name} (${nClips} dans le fichier)`;
+  }
+  info.textContent = txt;
+  window.__ready = true;
+})().catch(e => { info.textContent = 'Erreur : ' + e.message; console.error(e); });
+engine.runRenderLoop(() => scene.render());
+addEventListener('resize', () => engine.resize());
+</script>
+</body>
+</html>
