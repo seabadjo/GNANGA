@@ -3,53 +3,416 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>GNANGA</title>
+<meta name="theme-color" content="#080607">
+<title>GNANGA — L'esprit du combat</title>
 <style>
+  :root {
+    --black: #080607;
+    --red: #bd1f2d;
+    --red-bright: #e12b3b;
+    --gold: #d5ad55;
+    --gold-light: #f1d58d;
+    --white: #f7f3ed;
+    --muted: #b9afb0;
+  }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; font-family: 'Arial Black', 'Helvetica Neue', sans-serif; color: #fff;
-    background: radial-gradient(ellipse at 75% 45%, #3a0d12 0%, #120406 55%, #050203 100%); }
-  /* grandes bandes en biais, comme les habillages TV de combat */
-  body::before { content: ''; position: fixed; left: -10%; top: 58%; width: 70%; height: 10px; background: #e11d2e; transform: skewY(-8deg); opacity: .9; }
-  body::after { content: ''; position: fixed; left: -10%; top: 63%; width: 45%; height: 4px; background: #fff; transform: skewY(-8deg); opacity: .15; }
-  main { position: relative; height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(44px + env(safe-area-inset-right)) 0 calc(44px + env(safe-area-inset-left)); gap: 30px; }
-  h1 { margin: 0; font-size: 84px; font-weight: 900; letter-spacing: 6px; line-height: .85; font-style: italic; transform: skewX(-6deg); }
-  h1 span { color: #e11d2e; }
-  #fiche { margin-top: 18px; display: flex; gap: 14px; align-items: center; font-size: 15px; font-style: italic; }
-  #fiche .ico { width: 26px; height: 26px; color: #fff; vertical-align: middle; margin-right: 4px; }
-  nav { display: flex; flex-direction: column; gap: 12px; }
-  nav button { border: 0; color: #fff; font-family: inherit; display: flex; align-items: center; gap: 16px; width: 290px; padding: 10px 26px 10px 18px;
-    font-size: 21px; font-weight: 900; font-style: italic; letter-spacing: 1px; background: rgba(255,255,255,.08); transform: skewX(-12deg); }
-  nav button > * { transform: skewX(12deg); }
-  nav button .ico { width: 46px; height: 46px; color: #fff; flex-shrink: 0; }
-  nav button.vif { background: #e11d2e; }
-  nav button.vif .ico { color: #fff; }
-  nav button:active { transform: skewX(-12deg) scale(.97); }
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    color: var(--white);
+    background: var(--black);
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    position: relative;
+    background:
+      radial-gradient(ellipse at 72% 46%, rgba(125,23,32,.35), transparent 42%),
+      radial-gradient(ellipse at 18% 85%, rgba(170,120,45,.12), transparent 38%),
+      linear-gradient(115deg, #080607 0%, #10090b 48%, #19090c 100%);
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .22;
+    background:
+      linear-gradient(120deg, transparent 0 52%, rgba(213,173,85,.12) 52.1% 52.25%, transparent 52.4%),
+      repeating-linear-gradient(135deg, transparent 0 42px, rgba(255,255,255,.025) 43px 44px);
+    mask-image: linear-gradient(90deg, #000, transparent 85%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    width: 62vw;
+    height: 62vw;
+    max-width: 850px;
+    max-height: 850px;
+    right: -9vw;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 1px solid rgba(213,173,85,.20);
+    border-radius: 50%;
+    box-shadow: 0 0 0 28px rgba(213,173,85,.025), 0 0 0 58px rgba(213,173,85,.025), inset 0 0 90px rgba(189,31,45,.10);
+    pointer-events: none;
+  }
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .08;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+  }
+  main {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    display: grid;
+    grid-template-columns: minmax(0,1.15fr) minmax(300px,.85fr);
+    align-items: center;
+    gap: clamp(24px,5vw,90px);
+    padding: max(28px,env(safe-area-inset-top)) clamp(28px,7vw,112px) max(40px,env(safe-area-inset-bottom));
+  }
+  .brand { max-width: 720px; animation: reveal .8s ease both; }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before { content: ""; width: 38px; height: 1px; background: var(--gold); }
+  h1 {
+    margin: 0;
+    font-size: clamp(64px,10vw,142px);
+    line-height: .78;
+    font-weight: 1000;
+    letter-spacing: -.075em;
+    font-style: italic;
+    text-transform: uppercase;
+    text-shadow: 0 10px 45px rgba(0,0,0,.6);
+  }
+  h1 span { color: var(--red-bright); }
+  .tagline {
+    margin: 25px 0 0;
+    color: var(--gold-light);
+    font-size: clamp(13px,1.3vw,18px);
+    font-weight: 800;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+  }
+  .intro {
+    max-width: 430px;
+    margin: 17px 0 0;
+    color: #c7bfc0;
+    font-size: 14px;
+    line-height: 1.7;
+    letter-spacing: .025em;
+  }
+  .brand-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    width: min(42vw,560px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgba(213,173,85,.14);
+    pointer-events: none;
+  }
+  .brand-mark::before, .brand-mark::after {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    border: 1px solid rgba(213,173,85,.12);
+    transform: rotate(45deg);
+  }
+  .brand-mark::after { inset: 20%; transform: none; border-color: rgba(189,31,45,.16); }
+  .fighter-shadow {
+    position: absolute;
+    z-index: -1;
+    right: 8%;
+    bottom: 0;
+    width: min(43vw,570px);
+    height: 88%;
+    opacity: .24;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 52% 18%, #b7a39a 0 7%, transparent 7.5%),
+      radial-gradient(ellipse at 50% 34%, #8b7770 0 13%, transparent 13.5%),
+      linear-gradient(105deg, transparent 0 29%, #8f7770 30% 43%, transparent 44%),
+      linear-gradient(75deg, transparent 0 53%, #6c5551 54% 68%, transparent 69%);
+    filter: blur(12px);
+    mask-image: linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%);
+  }
+  .menu {
+    justify-self: end;
+    width: min(100%,390px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: reveal .9s .12s ease both;
+  }
+  .menu-label {
+    margin: 0 0 8px 4px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+  }
+  .menu button {
+    position: relative;
+    width: 100%;
+    min-height: 76px;
+    border: 1px solid rgba(213,173,85,.24);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    color: var(--white);
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    overflow: hidden;
+    background: linear-gradient(105deg,rgba(36,25,26,.94),rgba(14,11,12,.82));
+    clip-path: polygon(0 0,96% 0,100% 18%,100% 100%,4% 100%,0 82%);
+    transition: transform .2s ease,border-color .2s ease,background .2s ease;
+  }
+  .menu button::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--gold);
+    transition: width .2s ease;
+  }
+  .menu button::after {
+    content: "↗";
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 20px;
+    opacity: .8;
+  }
+  .menu button:hover, .menu button:focus-visible {
+    outline: none;
+    transform: translateX(-5px);
+    border-color: rgba(241,213,141,.7);
+    background: linear-gradient(105deg,rgba(91,23,29,.96),rgba(22,13,14,.94));
+  }
+  .menu button:hover::before, .menu button:focus-visible::before { width: 7px; }
+  .menu button.primary {
+    border-color: rgba(225,43,59,.75);
+    background: linear-gradient(105deg,#b51e2b,#72131d 75%,#3a0c12);
+    box-shadow: 0 12px 35px rgba(142,19,31,.2);
+  }
+  .menu button.primary::before { background: var(--gold-light); }
+  .menu button.primary::after { color: #fff; }
+  .menu .ico { width: 34px; height: 34px; flex: 0 0 34px; color: var(--gold-light); }
+  .menu button.primary .ico { color: #fff; }
+  .button-copy { display: flex; flex-direction: column; gap: 4px; }
+  .button-title { font-size: 17px; font-weight: 900; font-style: italic; letter-spacing: .12em; }
+  .button-sub { color: rgba(255,255,255,.68); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+  #fiche {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  #fiche.visible { display: flex; }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid rgba(213,173,85,.25);
+    background: rgba(10,8,9,.55);
+    color: var(--gold-light);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .06em;
+  }
+  .stat .ico { width: 19px; height: 19px; }
+  .footer {
+    position: fixed;
+    z-index: 2;
+    left: clamp(28px,7vw,112px);
+    right: clamp(28px,7vw,112px);
+    bottom: max(17px,env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: space-between;
+    color: rgba(255,255,255,.38);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+  }
+  .footer span:last-child { color: rgba(213,173,85,.55); }
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-width: 760px) {
+    main {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      gap: clamp(22px,6vh,48px);
+      padding: max(30px,env(safe-area-inset-top)) 25px max(55px,env(safe-area-inset-bottom));
+    }
+    .brand { text-align: center; }
+    .eyebrow { justify-content: center; margin-bottom: 17px; font-size: 9px; }
+    h1 { font-size: clamp(60px,17vw,100px); }
+    .tagline { margin-top: 17px; font-size: 11px; letter-spacing: .2em; }
+    .intro { display: none; }
+    #fiche { justify-content: center; margin-top: 18px; }
+    .menu { justify-self: auto; width: min(100%,430px); margin: 0 auto; gap: 9px; }
+    .menu-label { text-align: center; margin-bottom: 3px; }
+    .menu button { min-height: 65px; padding: 9px 17px; }
+    .button-title { font-size: 15px; }
+    .button-sub { font-size: 9px; }
+    .brand-mark { width: 90vw; top: 22%; }
+    .fighter-shadow { width: 90vw; height: 54%; right: -18%; opacity: .14; }
+    .footer { left: 25px; right: 25px; font-size: 8px; }
+  }
+  @media (max-height: 520px) and (min-width: 761px) {
+    main { padding-top: 18px; padding-bottom: 32px; }
+    h1 { font-size: clamp(58px,12vh,92px); }
+    .menu button { min-height: 60px; }
+    .menu { gap: 8px; }
+    .intro { margin-top: 10px; }
+    #fiche { margin-top: 16px; }
+  }
+  @media (max-height: 520px) and (max-width: 760px) {
+    main { justify-content: flex-start; gap: 14px; padding-top: max(16px,env(safe-area-inset-top)); }
+    .eyebrow { margin-bottom: 10px; }
+    h1 { font-size: clamp(48px,12vh,70px); }
+    .tagline { margin-top: 10px; }
+    #fiche { margin-top: 10px; }
+    .menu { gap: 6px; }
+    .menu button { min-height: 52px; }
+    .menu-label { margin-bottom: 0; }
+    .footer { bottom: max(8px,env(safe-area-inset-bottom)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
 </style>
 </head>
 <body>
+<div class="grain" aria-hidden="true"></div>
+<div class="brand-mark" aria-hidden="true"></div>
+<div class="fighter-shadow" aria-hidden="true"></div>
+
 <main>
-  <div>
+  <section class="brand" aria-label="Présentation de GNANGA">
+    <div class="eyebrow">L'arène des combattants</div>
     <h1>GNA<span>NGA</span></h1>
-    <div id="fiche"></div>
-  </div>
-  <nav>
-    <button class="vif" data-ic="ceinture" data-go="carriere.html"><span>CARRIÈRE</span></button>
-    <button data-ic="combat" data-go="index.html"><span>COMBAT</span></button>
-    <button data-ic="combattant" data-go="creer.html"><span>COMBATTANT</span></button>
+    <p class="tagline">L'esprit du combat.</p>
+    <p class="intro">Entre dans l'arène. Forge ta légende. Chaque combat écrit une nouvelle page de ton histoire.</p>
+    <div id="fiche" aria-live="polite"></div>
+  </section>
+
+  <nav class="menu" aria-label="Menu principal">
+    <p class="menu-label">Choisis ton prochain défi</p>
+    <button class="primary" type="button" data-ic="ceinture" data-go="carriere.html">
+      <span class="button-copy">
+        <span class="button-title">CARRIÈRE</span>
+        <span class="button-sub">Construis ta légende</span>
+      </span>
+    </button>
+    <button type="button" data-ic="combat" data-go="index.html">
+      <span class="button-copy">
+        <span class="button-title">COMBAT</span>
+        <span class="button-sub">Entre dans l'arène</span>
+      </span>
+    </button>
+    <button type="button" data-ic="combattant" data-go="creer.html">
+      <span class="button-copy">
+        <span class="button-title">COMBATTANT</span>
+        <span class="button-sub">Crée ton champion</span>
+      </span>
+    </button>
   </nav>
 </main>
+
+<footer class="footer">
+  <span>GNANGA · Combat A qui la victoire?</span>
+  <span>Force · Respect · Honneur</span>
+</footer>
+
 <script src="js/icones.js"></script>
 <script>
-  document.querySelectorAll('nav button').forEach(b => {
-    b.insertAdjacentHTML('afterbegin', window.Icones[b.dataset.ic]);
-    b.onclick = () => location.href = b.dataset.go;
+(function () {
+  const fiche = document.getElementById('fiche');
+  const icons = window.Icones || {};
+
+  document.querySelectorAll('.menu button').forEach(button => {
+    const iconName = button.dataset.ic;
+    if (icons[iconName]) {
+      const holder = document.createElement('span');
+      holder.className = 'menu-icon';
+      holder.innerHTML = icons[iconName];
+      const svg = holder.querySelector('svg');
+      if (svg) svg.classList.add('ico');
+      button.insertBefore(holder, button.firstChild);
+    }
+
+    button.addEventListener('click', () => {
+      const destination = button.dataset.go;
+      if (destination) window.location.href = destination;
+    });
   });
-  // carrière en cours : palmarès et âge, en icônes
+
   try {
-    const s = JSON.parse(localStorage.getItem('gnanga.carriere') || 'null');
-    if (s) document.getElementById('fiche').innerHTML =
-      `<span>${Icones.palmares}${s.victoires}-${s.defaites}</span><span>${Icones.age}${s.age}</span>` + (s.titre ? `<span>${Icones.ceinture}</span>` : '');
-  } catch (e) {}
+    const saved = JSON.parse(localStorage.getItem('gnanga.carriere') || 'null');
+    if (!saved) return;
+
+    const addStat = (iconName, value, label) => {
+      const item = document.createElement('span');
+      item.className = 'stat';
+
+      if (icons[iconName]) {
+        const holder = document.createElement('span');
+        holder.innerHTML = icons[iconName];
+        const svg = holder.querySelector('svg');
+        if (svg) svg.classList.add('ico');
+        if (holder.firstElementChild) item.appendChild(holder.firstElementChild);
+      }
+
+      const text = document.createElement('span');
+      text.textContent = String(value ?? '—') + (label ? ' ' + label : '');
+      item.appendChild(text);
+      fiche.appendChild(item);
+    };
+
+    addStat('palmares', `${saved.victoires ?? 0} - ${saved.defaites ?? 0}`, 'V-D');
+    addStat('age', saved.age, 'ANS');
+    if (saved.titre) addStat('ceinture', 'TITRE');
+    fiche.classList.add('visible');
+  } catch (error) {
+    console.warn('GNANGA : données de carrière indisponibles.', error);
+  }
+})();
 </script>
 </body>
 </html>
