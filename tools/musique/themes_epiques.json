@@ -1,0 +1,32 @@
+[
+ {
+  "nom": "desert",
+  "debut": 0.0,
+  "fin_musique": 180.0,
+  "fin_queue": 190.0
+ },
+ {
+  "nom": "trone",
+  "debut": 190.0,
+  "fin_musique": 370.0,
+  "fin_queue": 377.5
+ },
+ {
+  "nom": "fierte",
+  "debut": 377.5,
+  "fin_musique": 557.5,
+  "fin_queue": 564.423
+ },
+ {
+  "nom": "arene",
+  "debut": 564.423,
+  "fin_musique": 744.423,
+  "fin_queue": 749.878
+ },
+ {
+  "nom": "heritage",
+  "debut": 749.878,
+  "fin_musique": 929.878,
+  "fin_queue": 938.449
+ }
+]

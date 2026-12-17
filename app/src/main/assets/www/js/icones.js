@@ -31,6 +31,11 @@
     Mma_Kick: svg(jambe('translate(2 10)') + trait('M4 52h12M8 58h10', 3)),
     Roundhouse_Kick: svg(trait('M8 54A27 27 0 0 1 52 10', 4.5) + jambe('rotate(-28 32 32) translate(4 14) scale(.9)')),
     garde: svg(garde),
+    // projection de judo : le corps passe par-dessus l'épaule et retombe
+    projection: svg(trait('M4 50C4 12 60 10 60 40', 3) + trait('M12 56C12 24 52 22 52 48', 10, 'currentColor') + `<circle cx="52" cy="54" r="7" fill="currentColor"/><path d="M2 60h60" stroke="${R}" stroke-width="3" stroke-linecap="round"/>`),
+    // combat au sol : un combattant allongé, l'autre à genoux au-dessus
+    sol: svg(`<path d="M4 54h44" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="53" r="6" fill="currentColor"/>
+      <path d="M18 46l6-18h14l4 18" stroke="${R}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="18" r="7" fill="${R}"/>`),
 
     // ---------- menus ----------
     ceinture: svg(`<path d="M2 25h60v14H2z" fill="currentColor"/><circle cx="8" cy="32" r="2" fill="${D}"/><circle cx="56" cy="32" r="2" fill="${D}"/>

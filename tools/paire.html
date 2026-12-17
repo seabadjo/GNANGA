@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Gnanga - paire</title>
+<style>html, body { margin: 0; height: 100%; background: #111; overflow: hidden; font: 13px sans-serif; color: #fff; } #c { width: 100%; height: 100%; display: block; } #info { position: fixed; left: 12px; top: 12px; white-space: pre; }</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="info"></div>
+<script src="../app/src/main/assets/www/vendor/babylon.js"></script>
+<script>
+// Deux combattants à la même origine, même orientation : ?a=<clip attaquant>&b=<clip victime>&t=<s>&vue=0..3
+// Sert à voir comment Mixamo place les deux rôles d'une paire (écart, orientation) avant de les caler dans le jeu.
+const B = window.BABYLON_AECM, q = new URLSearchParams(location.search);
+const engine = new B.Engine(document.getElementById('c'), true), scene = new B.Scene(engine);
+scene.clearColor = new B.Color4(0.07, 0.07, 0.08, 1);
+const vue = Number(q.get('vue') || 0) * Math.PI / 2;
+const cam = new B.FreeCamera('cam', new B.Vector3(4.2 * Math.sin(vue), 1.2, -4.2 * Math.cos(vue)), scene);
+cam.setTarget(new B.Vector3(0, 0.7, 0)); cam.minZ = 0.01;
+new B.HemisphericLight('h', new B.Vector3(0, 1, 0), scene).intensity = 0.8;
+const sol = B.MeshBuilder ? null : null;
+const info = document.getElementById('info');
+async function perso(clip, couleur) {
+  const ct = await B.LoadAssetContainerAsync('../app/src/main/assets/www/3d/fighters/combattant_01.glb', scene);
+  ct.addAllToScene();
+  ct.materials.forEach(m => { if (m.name === 'short') m.albedoColor = B.Color3.FromHexString(couleur).toLinearSpace(); });
+  const nodes = {}; ct.transformNodes.forEach(n => nodes[n.name] = n);
+  const an = await B.LoadAssetContainerAsync('mocap/glb/' + clip + '.glb', scene);
+  const src = an.animationGroups[0];
+  src.targetedAnimations.forEach(ta => { if (ta.target.name === 'mixamorig:Hips' && ta.animation.targetProperty === 'position') ta.animation.getKeys().forEach(k => k.value.scaleInPlace(0.01)); });
+  const g = src.clone(clip, t => nodes[t.name] || null); an.dispose();
+  return { g, hips: nodes['mixamorig:Hips'], head: nodes['mixamorig:Head'] };
+}
+(async () => {
+  const A = await perso(q.get('a'), '#b01e23'), Bv = await perso(q.get('b'), '#1d4ed8');
+  const t = Number(q.get('t') || 0);
+  const out = [];
+  for (const p of [A, Bv]) { p.g.start(false); p.g.goToFrame(Math.min(p.g.to, t * 30)); p.g.pause(); }
+  scene.render();
+  for (const [n, p] of [['A', A], ['B', Bv]]) {
+    const h = p.hips.getAbsolutePosition(), hd = p.head.getAbsolutePosition();
+    out.push(`${n} ${p.g.name} dur ${(p.g.to / 30).toFixed(2)}s  hanches ${h.x.toFixed(2)} ${h.y.toFixed(2)} ${h.z.toFixed(2)}  tete ${hd.x.toFixed(2)} ${hd.y.toFixed(2)} ${hd.z.toFixed(2)}`);
+  }
+  // trace : hanches (x, y) et sens du regard des deux rôles toutes les 0,5 s
+  if (q.get('trace')) {
+    const dur = Math.max(A.g.to, Bv.g.to) / 30;
+    for (let s = 0; s <= dur; s += 0.5) {
+      const l = [s.toFixed(1)];
+      for (const p of [A, Bv]) {
+        p.g.goToFrame(Math.min(p.g.to, s * 30)); scene.render();
+        const h = p.hips.getAbsolutePosition(), hd = p.head.getAbsolutePosition();
+        l.push(`x${h.x.toFixed(2)} y${h.y.toFixed(2)} z${h.z.toFixed(2)} tete-x${(hd.x - h.x).toFixed(2)} tete-y${hd.y.toFixed(2)}`);
+      }
+      out.push(l.join(' | '));
+    }
+  }
+  info.textContent = out.join('\n');
+  window.__out = out;
+})().catch(e => { info.textContent = 'Erreur : ' + e.message; });
+engine.runRenderLoop(() => scene.render());
+</script>
+</body>
+</html>
